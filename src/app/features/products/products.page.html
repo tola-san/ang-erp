@@ -1,0 +1,146 @@
+<app-page-header
+  title="Products"
+  description="Manage your products and keep everything up to date."
+  actionLabel="+ Add product"
+  (action)="openEditor()"
+/>
+<app-record-feedback
+  [message]="ui.message()"
+  [deleting]="ui.deleting()"
+  (cancel)="ui.deleting.set(null)"
+  (confirm)="confirmDelete()"
+/>
+@if (ui.editor()) {
+  <section hlmCard class="mb-6 gap-0 p-6" aria-labelledby="editor-title">
+    <h2 class="text-base font-semibold" id="editor-title">
+      {{ ui.editingId ? 'Edit' : 'New' }} product
+    </h2>
+    <form #recordForm="ngForm" (ngSubmit)="save()">
+      <div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+        <label class="grid gap-2 text-xs text-muted-foreground"
+          >Product name<input
+            hlmInput
+            name="name"
+            [(ngModel)]="product.name"
+            required
+            maxlength="120"
+        /></label>
+        <label class="grid gap-2 text-xs text-muted-foreground"
+          >SKU<input hlmInput name="sku" [(ngModel)]="product.sku" required maxlength="40"
+        /></label>
+        <label class="grid gap-2 text-xs text-muted-foreground"
+          >Unit price (USD)<input
+            hlmInput
+            name="price"
+            type="number"
+            [(ngModel)]="product.price"
+            required
+            min="0"
+            step="0.01"
+        /></label>
+        <label class="grid gap-2 text-xs text-muted-foreground bg-danger"
+          >Stock on hand<input
+            hlmInput
+            name="stock"
+            type="number"
+            [(ngModel)]="product.stock"
+            required
+            min="0"
+            step="1"
+        /></label>
+      </div>
+
+      @if (ui.formError()) {
+        <div hlmAlert class="mt-4" variant="destructive" role="alert">
+          <p hlmAlertDescription>{{ ui.formError() }}</p>
+        </div>
+      }
+      <div class="mt-6 flex justify-end gap-2.5">
+        <button hlmBtn variant="outline" type="button" (click)="ui.editor.set(false)">
+          Cancel
+        </button>
+        <button hlmBtn type="submit" [disabled]="!!recordForm.invalid">Save record</button>
+      </div>
+    </form>
+  </section>
+}
+<section hlmCard class="mb-6 gap-0 py-0">
+  <div
+    class="flex flex-col items-start justify-between gap-5 p-5 md:flex-row md:items-center md:px-6 md:py-5"
+  >
+    <div>
+      <h2 class="text-base font-semibold">All products</h2>
+      <p class="mt-1.5 text-xs text-muted-foreground">{{ erp.data().products.length }} records</p>
+    </div>
+    <input
+      hlmInput
+      class="w-full md:max-w-60"
+      type="search"
+      aria-label="Search records"
+      placeholder="Search records..."
+      [ngModel]="ui.search()"
+      (ngModelChange)="ui.search.set($event)"
+    />
+  </div>
+  <div class="overflow-x-auto">
+    <table hlmTable>
+      <thead hlmTHead>
+        <tr hlmTr>
+          <th hlmTh>Product</th>
+          <th hlmTh>SKU</th>
+          <th hlmTh>Unit price</th>
+          <th hlmTh>Stock</th>
+          <th hlmTh>Actions</th>
+        </tr>
+      </thead>
+      <tbody hlmTBody>
+        @for (p of products(); track p.id) {
+          <tr hlmTr>
+            <td hlmTd class="font-semibold">{{ p.name }}</td>
+            <td hlmTd>{{ p.sku }}</td>
+            <td hlmTd>{{ p.price | currency }}</td>
+            <td hlmTd>
+              <span hlmBadge [variant]="p.stock >= 5 ? 'secondary' : 'destructive'"
+                >{{ p.stock }} units</span
+              >
+            </td>
+            <td hlmTd class="space-x-1.5 whitespace-nowrap">
+              <button
+                hlmBtn
+                variant="outline"
+                type="button"
+                [attr.aria-label]="'Edit ' + p.name"
+                (click)="openEditor(p)"
+              >
+                Edit</button
+              ><button
+                hlmBtn
+                variant="outline"
+                class="text-destructive"
+                type="button"
+                [attr.aria-label]="'Delete ' + p.name"
+                (click)="requestDelete(p.id, p.name)"
+              >
+                Delete
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr hlmTr>
+            <td
+              hlmTd
+              colspan="5"
+              class="px-6 py-11 text-center text-sm whitespace-normal text-muted-foreground"
+            >
+              {{
+                ui.search()
+                  ? 'No products match your search.'
+                  : 'No products yet. Add your first product to start your catalog.'
+              }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

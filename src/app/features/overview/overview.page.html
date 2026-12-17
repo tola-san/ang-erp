@@ -1,0 +1,110 @@
+<app-page-header title="Overview" description="A clear view of your business, all in one place." />
+
+<div data-testid="dashboard-metrics" class="mb-7 grid grid-cols-2 gap-3 md:gap-5 xl:grid-cols-4">
+  <article hlmCard class="gap-0 p-6">
+    <span class="text-xs text-muted-foreground">Completed sales</span
+    ><strong
+      class="mt-4 mb-2.5 block text-2xl font-semibold tracking-tight wrap-anywhere md:text-3xl"
+      >{{ completedTotal() | currency }}</strong
+    ><small class="text-xs text-muted-foreground"
+      >{{ erp.data().orders.length }} total orders</small
+    >
+  </article>
+  <article hlmCard class="gap-0 p-6">
+    <span class="text-xs text-muted-foreground">Inventory value</span
+    ><strong
+      class="mt-4 mb-2.5 block text-2xl font-semibold tracking-tight wrap-anywhere md:text-3xl"
+      >{{ inventoryValue() | currency }}</strong
+    ><small class="text-xs text-muted-foreground"
+      >{{ erp.data().products.length }} products in catalog</small
+    >
+  </article>
+  <article hlmCard class="gap-0 p-6">
+    <span class="text-xs text-muted-foreground">Customers</span
+    ><strong
+      class="mt-4 mb-2.5 block text-2xl font-semibold tracking-tight wrap-anywhere md:text-3xl"
+      >{{ erp.data().customers.length }}</strong
+    ><small class="text-xs text-muted-foreground">Your customer directory</small>
+  </article>
+  <article hlmCard class="gap-0 p-6">
+    <span class="text-xs text-muted-foreground">Pending orders</span
+    ><strong
+      class="mt-4 mb-2.5 block text-2xl font-semibold tracking-tight wrap-anywhere md:text-3xl"
+      >{{ pendingCount() }}</strong
+    ><small class="text-xs text-muted-foreground">Awaiting completion</small>
+  </article>
+</div>
+<section hlmCard class="mb-6 gap-0 py-0">
+  <div
+    class="flex flex-col items-start justify-between gap-5 p-5 md:flex-row md:items-center md:px-6 md:py-5"
+  >
+    <div>
+      <h2 class="text-base font-semibold">Recent orders</h2>
+      <p class="mt-1.5 text-xs text-muted-foreground">Your latest business activity</p>
+    </div>
+    <button hlmBtn variant="outline" type="button" routerLink="/orders">
+      View all orders &rarr;
+    </button>
+  </div>
+  <div class="overflow-x-auto">
+    <table hlmTable>
+      <thead hlmTHead>
+        <tr hlmTr>
+          <th hlmTh>Customer</th>
+          <th hlmTh>Product</th>
+          <th hlmTh>Total</th>
+          <th hlmTh>Status</th>
+        </tr>
+      </thead>
+      <tbody hlmTBody>
+        @for (o of erp.data().orders.slice(-5).reverse(); track o.id) {
+          <tr hlmTr>
+            <td hlmTd>{{ erp.customerName(o.customerId) }}</td>
+            <td hlmTd>{{ erp.productName(o.productId) }}</td>
+            <td hlmTd>{{ o.quantity * o.unitPrice | currency }}</td>
+            <td hlmTd>
+              <app-order-status [status]="o.status" />
+            </td>
+          </tr>
+        } @empty {
+          <tr hlmTr>
+            <td
+              hlmTd
+              colspan="4"
+              class="px-6 py-11 text-center text-sm whitespace-normal text-muted-foreground"
+            >
+              No orders yet. Add products and customers to get started.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+<section hlmCard class="mb-6 gap-0 py-0">
+  <div
+    class="flex flex-col items-start justify-between gap-5 p-5 md:flex-row md:items-center md:px-6 md:py-5"
+  >
+    <div>
+      <h2 class="text-base font-semibold">Low stock</h2>
+      <p class="mt-1.5 text-xs text-muted-foreground">Products with fewer than 5 units on hand</p>
+    </div>
+    <button hlmBtn variant="outline" type="button" routerLink="/products">
+      Manage inventory &rarr;
+    </button>
+  </div>
+  <div class="divide-y divide-border">
+    @for (p of lowStock(); track p.id) {
+      <div class="flex items-center justify-between gap-4 px-6 py-4 text-sm">
+        <span
+          >{{ p.name }}
+          <small class="ml-2.5 text-xs text-muted-foreground">{{ p.sku }}</small></span
+        ><span hlmBadge variant="outline">{{ p.stock }} left</span>
+      </div>
+    } @empty {
+      <p class="px-6 py-11 text-center text-sm whitespace-normal text-muted-foreground">
+        No low-stock products.
+      </p>
+    }
+  </div>
+</section>

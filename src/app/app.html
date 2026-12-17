@@ -1,0 +1,71 @@
+<div class="min-h-screen bg-muted md:flex">
+  <aside
+    class="flex w-full shrink-0 flex-col border-b border-border bg-background p-5 md:sticky md:top-0 md:h-screen md:w-52 md:border-r md:border-b-0 md:px-5 md:py-8 xl:w-60"
+  >
+    <a
+      class="flex items-center px-2 text-2xl font-bold tracking-tight text-primary no-underline"
+      routerLink="/overview"
+      ><span
+        class="mr-2.5 grid size-9 place-items-center rounded-lg bg-primary text-2xl text-primary-foreground"
+        >m</span
+      >
+      mini<span class="font-normal">ERP</span></a
+    >
+    <p
+      class="mx-3 mt-12 mb-4 hidden text-xs font-bold tracking-widest text-muted-foreground md:block"
+    >
+      WORKSPACE
+    </p>
+    <nav
+      class="mt-5 flex gap-1 overflow-x-auto md:mt-0 md:grid md:gap-2"
+      aria-label="Main navigation"
+    >
+      @for (item of navigation; track item.path) {
+        <a
+          hlmBtn
+          [routerLink]="item.path"
+          routerLinkActive
+          #active="routerLinkActive"
+          [class.bg-teal-500]="active.isActive"
+          [class.text-primary-foreground]="active.isActive"
+          ariaCurrentWhenActive="page"
+          class="justify-start"
+        >
+          <ng-icon [name]="item.icon" class="mr-2" aria-hidden="true" />
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+    <div class="mt-auto hidden border-t border-border px-2 pt-6 text-xs md:block">
+      <span class="mr-2 inline-block size-1.5 rounded-full bg-primary"></span> Local workspace<small
+        class="mt-2 ml-4 block text-xs text-muted-foreground"
+        >Saved in this browser</small
+      >
+    </div>
+  </aside>
+  <main class="min-w-0 flex-1">
+    <header
+      class="flex h-14 items-center justify-between border-b border-border bg-background px-5 text-xs text-muted-foreground md:h-20 md:px-10"
+    >
+      <span
+        >Workspace <span class="ml-2.5 text-foreground">/ {{ pageTitle() }}</span></span
+      ><span
+        class="grid size-9 place-items-center rounded-sm border border-border bg-accent text-xs font-bold text-primary"
+        aria-label="Local user"
+        >Tola</span
+      >
+    </header>
+    <div class="mx-auto max-w-7xl px-4 py-6 md:p-7 xl:p-10 2xl:pt-14">
+      @if (store.error()) {
+        <div hlmAlert class="mb-5" variant="destructive" role="alert">
+          <h2 hlmAlertTitle>Storage error</h2>
+          <p hlmAlertDescription>{{ store.error() }}</p>
+        </div>
+      }
+      <router-outlet />
+      <footer class="mt-9 flex flex-wrap justify-center gap-2.5 text-xs text-muted-foreground">
+        miniERP <span>·</span> Your everyday business essentials <span>·</span> Currency: USD
+      </footer>
+    </div>
+  </main>
+</div>

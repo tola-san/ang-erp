@@ -1,0 +1,4 @@
+SimUI source: https://github.com/dofu-lab/simui
+Revision: 5fd8a652c06bd98dd1e6cd6a71f1366c192252e8
+Copied Helm primitives from src/libs/ui for the SimUI component examples.
+Local customization: card corners use rounded-sm.
